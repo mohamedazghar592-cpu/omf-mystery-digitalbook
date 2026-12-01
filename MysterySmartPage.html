@@ -243,11 +243,11 @@
   .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .page-num-center { font-size: 12.5px; font-weight: 700; color: #94a3b8; }
 
-  /* Mobile Clear A4 Sheet Page Look */
+  /* Unified Single A4 Page Look on Mobile */
   @media (max-width: 639px) {
     body {
-      padding: 8px;
-      background: #070a12;
+      padding: 8px 6px 14px;
+      background: #090d16;
     }
 
     .book-page {
@@ -255,15 +255,15 @@
       max-width: 390px;
       min-height: auto;
       background: #111827;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 5px #f8fafc;
-      padding: 10px 10px 12px 10px;
+      border-radius: 8px;
+      border: 1px solid #263248;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      padding: 10px;
       margin: 0 auto;
     }
 
     .running-header {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       font-size: 10.5px;
       padding-bottom: 6px;
       margin-bottom: 8px;
@@ -272,7 +272,13 @@
 
     .header-left {
       flex: 1 1 auto;
-      max-width: 100%;
+      min-width: 0;
+      gap: 6px;
+    }
+
+    .lib-link {
+      padding: 4px 8px;
+      font-size: 10.5px;
     }
 
     .control-bar {
@@ -281,7 +287,7 @@
       gap: 6px;
       padding: 7px;
       margin-bottom: 10px;
-      border-radius: 6px;
+      border-radius: 8px;
     }
 
     .btn-watch,
@@ -299,51 +305,76 @@
       grid-column: 1 / -1;
     }
 
+    /* Ek hi clean A4 page container */
     .content-viewport {
-      background: #ffffff;
+      background: #f8fafc;
       color: #0f172a;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
-      padding: 8px;
-      box-shadow: inset 0 0 0 1px #e2e8f0;
+      padding: 0;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
-    .content-area {
-      color: #0f172a;
-      font-size: 14px;
-      line-height: 1.55;
-    }
-
-    .kuldhara-chapter {
-      padding: 14px !important;
+    .content-area,
+    .content-area .kuldhara-chapter {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border: none !important;
       border-radius: 4px !important;
-      line-height: 1.58 !important;
+      padding: 16px 14px !important;
+      font-family: Georgia, "Times New Roman", serif !important;
+      font-size: 14px !important;
+      line-height: 1.62 !important;
+      box-shadow: none !important;
     }
 
     .kuldhara-chapter h1 {
+      color: #0f172a !important;
       font-size: 19px !important;
       line-height: 1.28 !important;
-      margin-bottom: 10px !important;
+      margin: 0 0 10px 0 !important;
       padding-bottom: 8px !important;
+      border-bottom: 1px solid #cbd5e1 !important;
     }
 
     .kuldhara-chapter p {
-      margin-bottom: 10px !important;
+      color: #1e293b !important;
+      margin: 0 0 11px 0 !important;
+    }
+
+    /* Andar ke boxes ko bhi ek hi A4 sheet ke hisse jaisa clean banayein */
+    .kuldhara-chapter > div {
+      background: #eef2f6 !important;
+      background-image: none !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+      padding: 10px 12px !important;
+      margin: 10px 0 !important;
+      border-radius: 6px !important;
+      text-align: left !important;
+    }
+
+    .kuldhara-chapter > div * {
+      color: #0f172a !important;
     }
 
     .kuldhara-chapter img {
-      max-height: 155px !important;
+      max-height: 150px !important;
       width: auto !important;
       max-width: 100% !important;
       object-fit: contain !important;
       margin: 8px auto !important;
+      border-radius: 4px !important;
     }
 
     .translated-text-box {
-      padding: 12px;
-      font-size: 14px;
-      line-height: 1.65;
-      border-radius: 4px;
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border: none !important;
+      border-radius: 4px !important;
+      padding: 16px 14px !important;
+      font-size: 14px !important;
+      line-height: 1.65 !important;
     }
 
     .page-footer {
