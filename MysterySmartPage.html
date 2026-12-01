@@ -6,7 +6,7 @@
 <title>MysteryDigitalBook — Interactive Story Reader</title>
 <script src="mystery_book_data.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: #0b0f19;
     display: flex;
@@ -242,6 +242,126 @@
   }
   .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .page-num-center { font-size: 12.5px; font-weight: 700; color: #94a3b8; }
+
+  /* Mobile Clear A4 Sheet Page Look */
+  @media (max-width: 639px) {
+    body {
+      padding: 8px;
+      background: #070a12;
+    }
+
+    .book-page {
+      width: 100%;
+      max-width: 390px;
+      min-height: auto;
+      background: #111827;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 5px #f8fafc;
+      padding: 10px 10px 12px 10px;
+      margin: 0 auto;
+    }
+
+    .running-header {
+      flex-wrap: wrap;
+      font-size: 10.5px;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .header-left {
+      flex: 1 1 auto;
+      max-width: 100%;
+    }
+
+    .control-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 7px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+    }
+
+    .btn-watch,
+    .btn-lesson-audio,
+    .control-pill {
+      width: 100%;
+      min-width: 0;
+      padding: 7px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      justify-content: center;
+    }
+
+    #langSelect {
+      grid-column: 1 / -1;
+    }
+
+    .content-viewport {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 8px;
+      box-shadow: inset 0 0 0 1px #e2e8f0;
+    }
+
+    .content-area {
+      color: #0f172a;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .kuldhara-chapter {
+      padding: 14px !important;
+      border-radius: 4px !important;
+      line-height: 1.58 !important;
+    }
+
+    .kuldhara-chapter h1 {
+      font-size: 19px !important;
+      line-height: 1.28 !important;
+      margin-bottom: 10px !important;
+      padding-bottom: 8px !important;
+    }
+
+    .kuldhara-chapter p {
+      margin-bottom: 10px !important;
+    }
+
+    .kuldhara-chapter img {
+      max-height: 155px !important;
+      width: auto !important;
+      max-width: 100% !important;
+      object-fit: contain !important;
+      margin: 8px auto !important;
+    }
+
+    .translated-text-box {
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.65;
+      border-radius: 4px;
+    }
+
+    .page-footer {
+      gap: 6px;
+      padding-top: 8px;
+      margin-top: 10px;
+    }
+
+    .nav-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .page-num-center {
+      font-size: 11.5px;
+      text-align: center;
+    }
+  }
 </style>
 </head>
 <body>
