@@ -1,83 +1,69 @@
-<style id="single-page-fit-style">
-  html, body {
-    margin: 0;
-    padding: 0;
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
-    box-sizing: border-box;
-  }
+<style id="omf-safe-single-page-fit">
+  @media (max-width: 768px) {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 100dvh !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
+    }
 
-  /* Main reader / page wrapper ko ek screen mein fit karein */
-  .reader-shell,
-  .page-container,
-  .book-reader,
-  main,
-  #readerView,
-  #pageView {
-    height: 100dvh;
-    max-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 6px 8px !important;
-    gap: 6px !important;
-    box-sizing: border-box;
-  }
+    /* Controls / buttons bar ko compact rakhein */
+    [class*="control"],
+    [class*="toolbar"],
+    [class*="action"],
+    [id*="control"],
+    [id*="toolbar"] {
+      padding: 6px !important;
+      gap: 6px !important;
+      margin-bottom: 6px !important;
+    }
 
-  /* Controls bar ko compact banayein taaki zyada jagah na ghire */
-  .story-controls,
-  .controls-bar,
-  .audio-video-controls,
-  .toolbar {
-    flex-shrink: 0;
-    padding: 6px !important;
-    gap: 6px !important;
-  }
+    button,
+    select {
+      padding: 6px 8px !important;
+      font-size: 12px !important;
+      line-height: 1.25 !important;
+    }
 
-  .story-controls button,
-  .story-controls select,
-  .controls-bar button,
-  .controls-bar select {
-    padding: 6px 8px !important;
-    font-size: 12px !important;
-  }
+    /* Chapter / story card ko compact aur readable banayein */
+    .kuldhara-chapter,
+    [class*="chapter"],
+    [class*="story-body"],
+    [class*="page-content"] {
+      padding: 12px !important;
+      margin-top: 6px !important;
+      margin-bottom: 6px !important;
+      font-size: 14px !important;
+      line-height: 1.5 !important;
+      border-radius: 10px !important;
+      box-sizing: border-box !important;
+    }
 
-  /* Story / Chapter content ke andar smoothly scroll ho */
-  .story-scroll-area,
-  .chapter-scroll,
-  .reader-content,
-  .kuldhara-chapter {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    padding: 12px !important;
-    font-size: 14px !important;
-    line-height: 1.55 !important;
-    border-radius: 10px !important;
-    box-sizing: border-box;
-  }
+    .kuldhara-chapter h1,
+    [class*="chapter"] h1 {
+      font-size: 18px !important;
+      line-height: 1.3 !important;
+      margin: 0 0 8px 0 !important;
+      padding-bottom: 6px !important;
+    }
 
-  .kuldhara-chapter h1 {
-    font-size: 18px !important;
-    margin: 0 0 8px 0 !important;
-    padding-bottom: 6px !important;
-  }
+    .kuldhara-chapter p,
+    [class*="chapter"] p {
+      margin-top: 6px !important;
+      margin-bottom: 8px !important;
+    }
 
-  .kuldhara-chapter p,
-  .kuldhara-chapter div {
-    margin-top: 8px !important;
-    margin-bottom: 8px !important;
-  }
-
-  .kuldhara-chapter img {
-    max-width: 100%;
-    max-height: 160px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    margin: 6px auto;
+    .kuldhara-chapter img,
+    [class*="chapter"] img {
+      max-width: 100% !important;
+      max-height: 150px !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      display: block !important;
+      margin: 6px auto !important;
+    }
   }
 </style>
