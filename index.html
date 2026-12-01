@@ -1,62 +1,30 @@
-<style id="omf-safe-single-page-fit">
+<style id="omf-mobile-fit-v2">
   @media (max-width: 768px) {
-    html, body {
-      margin: 0 !important;
-      padding: 0 !important;
-      min-height: 100dvh !important;
+    body {
+      padding: 4px !important;
       overflow-x: hidden !important;
-      overflow-y: auto !important;
-      box-sizing: border-box !important;
-    }
-
-    /* Controls / buttons bar ko compact rakhein */
-    [class*="control"],
-    [class*="toolbar"],
-    [class*="action"],
-    [id*="control"],
-    [id*="toolbar"] {
-      padding: 6px !important;
-      gap: 6px !important;
-      margin-bottom: 6px !important;
     }
 
     button,
     select {
       padding: 6px 8px !important;
       font-size: 12px !important;
-      line-height: 1.25 !important;
     }
 
-    /* Chapter / story card ko compact aur readable banayein */
-    .kuldhara-chapter,
-    [class*="chapter"],
-    [class*="story-body"],
-    [class*="page-content"] {
+    .kuldhara-chapter {
       padding: 12px !important;
-      margin-top: 6px !important;
-      margin-bottom: 6px !important;
       font-size: 14px !important;
       line-height: 1.5 !important;
       border-radius: 10px !important;
-      box-sizing: border-box !important;
     }
 
-    .kuldhara-chapter h1,
-    [class*="chapter"] h1 {
+    .kuldhara-chapter h1 {
       font-size: 18px !important;
-      line-height: 1.3 !important;
       margin: 0 0 8px 0 !important;
       padding-bottom: 6px !important;
     }
 
-    .kuldhara-chapter p,
-    [class*="chapter"] p {
-      margin-top: 6px !important;
-      margin-bottom: 8px !important;
-    }
-
-    .kuldhara-chapter img,
-    [class*="chapter"] img {
+    .kuldhara-chapter img {
       max-width: 100% !important;
       max-height: 150px !important;
       width: auto !important;
