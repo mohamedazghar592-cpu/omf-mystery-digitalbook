@@ -72,48 +72,58 @@
     font-size: 10.5px;
     font-weight: 700;
   }
+
+  /* Ek hi line mein Watch + Listen + Language */
   .control-bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 6px;
     background: #1a2234;
-    padding: 8px;
+    padding: 6px;
     border-radius: 8px;
     border: 1px solid #2d3a52;
     margin-bottom: 12px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   .btn-watch {
-    flex: 1 1 140px;
+    flex: 1 1 0;
+    min-width: 0;
     background: #dc2626;
     color: #ffffff;
     border: none;
-    padding: 8px 11px;
+    padding: 7px 8px;
     border-radius: 6px;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .btn-watch:hover { background: #b91c1c; }
   .btn-lesson-audio {
-    flex: 1 1 135px;
+    flex: 1 1 0;
+    min-width: 0;
     background: #16a34a;
     color: #ffffff;
     border: none;
-    padding: 8px 11px;
+    padding: 7px 8px;
     border-radius: 6px;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .btn-lesson-audio:hover { background: #15803d; }
 
@@ -143,17 +153,20 @@
   }
 
   .control-pill {
+    flex: 0 1 auto;
+    max-width: 115px;
+    min-width: 0;
     background: #0f172a;
     color: #f8fafc;
     border: 1px solid #334155;
-    padding: 7px 9px;
+    padding: 7px 6px;
     border-radius: 6px;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .control-pill:hover { background: #1e293b; }
 
@@ -282,30 +295,32 @@
     }
 
     .control-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 7px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      padding: 5px;
       margin-bottom: 10px;
       border-radius: 8px;
     }
 
     .btn-watch,
-    .btn-lesson-audio,
-    .control-pill {
-      width: 100%;
+    .btn-lesson-audio {
+      flex: 1 1 0;
       min-width: 0;
-      padding: 7px 8px;
-      font-size: 12px;
+      padding: 7px 5px;
+      font-size: 11px;
       border-radius: 6px;
-      justify-content: center;
     }
 
     #langSelect {
-      grid-column: 1 / -1;
+      flex: 0 1 92px;
+      max-width: 92px;
+      min-width: 0;
+      padding: 7px 4px;
+      font-size: 11px;
+      border-radius: 6px;
     }
 
-    /* Ek hi clean A4 page container */
     .content-viewport {
       background: #f8fafc;
       color: #0f172a;
@@ -342,7 +357,6 @@
       margin: 0 0 11px 0 !important;
     }
 
-    /* Andar ke boxes ko bhi ek hi A4 sheet ke hisse jaisa clean banayein */
     .kuldhara-chapter > div {
       background: #eef2f6 !important;
       background-image: none !important;
@@ -413,13 +427,6 @@
     <div class="control-bar">
       <button class="btn-watch" onclick="openVideo()">▶ Watch this story</button>
       <button class="btn-lesson-audio" onclick="openLessonAudio()">🎧 Listen story</button>
-      <button class="control-pill" id="listenBtn" onclick="toggleAudio()">🔊 Read Aloud</button>
-      <button class="control-pill" id="resetAudioBtn" style="display:none;" onclick="stopAudio()">⏹</button>
-
-      <select class="control-pill" id="voiceGender" onchange="onVoiceGenderChange()" title="Select Voice">
-        <option value="male">👨 Male Voice</option>
-        <option value="female">👩 Female Voice</option>
-      </select>
 
       <select class="control-pill" id="langSelect" onchange="changeLanguage()" title="Translate Text">
         <option value="hi">🇮🇳 Hindi / Hinglish</option>
@@ -469,22 +476,11 @@
   let activeBookTitle = "Mystery Story";
   let bookDefaultLang = "hi";
   let currentPage = 0;
-  let audioState = "stopped";
-  let availableVoices = [];
-  let cloudAudio = null;
-  let usingCloudTTS = false;
   let activeVideoBlobUrl = "";
   let activeAudioBlobUrl = "";
 
-  function loadSystemVoices() { availableVoices = window.speechSynthesis.getVoices(); }
-  loadSystemVoices();
-  if (window.speechSynthesis.onvoiceschanged !== undefined) {
-    window.speechSynthesis.onvoiceschanged = loadSystemVoices;
-  }
-
   function renderPage() {
     if (textbookPages.length === 0) return;
-    stopAudio();
     closeLessonAudio();
 
     const page = textbookPages[currentPage];
@@ -546,7 +542,6 @@
   }
 
   function openVideo() {
-    if (audioState === "playing") pauseAudio();
     closeLessonAudio();
     const page = textbookPages[currentPage];
     let src = "";
@@ -578,7 +573,6 @@
   }
 
   function openLessonAudio() {
-    stopAudio();
     closeVideo();
     const page = textbookPages[currentPage];
     let src = "";
@@ -606,97 +600,6 @@
     const player = document.getElementById("lessonAudioPlayer");
     if (player) { player.pause(); player.src = ""; }
     if (bar) bar.style.display = "none";
-  }
-
-  function toggleAudio() {
-    closeLessonAudio();
-    if (audioState === "stopped") startAudio();
-    else if (audioState === "playing") pauseAudio();
-    else if (audioState === "paused") resumeAudio();
-  }
-
-  function startAudio() {
-    const page = textbookPages[currentPage];
-    const lang = document.getElementById("langSelect").value;
-    const voiceChoice = document.getElementById("voiceGender").value;
-    const listenBtn = document.getElementById("listenBtn");
-    const resetBtn = document.getElementById("resetAudioBtn");
-
-    window.speechSynthesis.cancel();
-    if (cloudAudio) { cloudAudio.pause(); cloudAudio = null; }
-
-    const displayedText = document.getElementById("contentArea").innerText.trim();
-    const cleanText = (displayedText || page.rawText || "").replace(/\s+/g, " ").trim();
-
-    if (availableVoices.length === 0) loadSystemVoices();
-    const langVoices = availableVoices.filter(v => v.lang.toLowerCase().startsWith(lang));
-
-    if (langVoices.length > 0) {
-      usingCloudTTS = false;
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = langVoices[0].lang;
-      utterance.pitch = voiceChoice === "female" ? 1.1 : 0.85;
-      utterance.rate = 0.94;
-      utterance.onend = stopAudio;
-      window.speechSynthesis.speak(utterance);
-    } else {
-      usingCloudTTS = true;
-      const chunks = cleanText.match(/[^.!?।؟\n]+[.!?।؟\n]*/g) || [cleanText];
-      let chunkIdx = 0;
-
-      function playNextChunk() {
-        if (audioState !== "playing") return;
-        if (chunkIdx >= chunks.length) { stopAudio(); return; }
-        const part = chunks[chunkIdx].trim();
-        chunkIdx++;
-        if (!part) { playNextChunk(); return; }
-
-        const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${lang}&q=${encodeURIComponent(part.slice(0, 180))}`;
-        cloudAudio = new Audio();
-        cloudAudio.referrerPolicy = "no-referrer";
-        cloudAudio.src = ttsUrl;
-        cloudAudio.playbackRate = (voiceChoice === "male") ? 0.90 : 1.02;
-        cloudAudio.onended = () => { if (audioState === "playing") playNextChunk(); };
-        cloudAudio.onerror = () => { if (audioState === "playing") playNextChunk(); };
-        cloudAudio.play().catch(() => { if (audioState === "playing") playNextChunk(); });
-      }
-
-      audioState = "playing";
-      playNextChunk();
-    }
-
-    audioState = "playing";
-    listenBtn.innerHTML = "⏸ Pause";
-    resetBtn.style.display = "inline-flex";
-  }
-
-  function pauseAudio() {
-    if (usingCloudTTS && cloudAudio) cloudAudio.pause();
-    else window.speechSynthesis.pause();
-    audioState = "paused";
-    document.getElementById("listenBtn").innerHTML = "▶ Resume";
-  }
-
-  function resumeAudio() {
-    if (usingCloudTTS && cloudAudio) cloudAudio.play();
-    else window.speechSynthesis.resume();
-    audioState = "playing";
-    document.getElementById("listenBtn").innerHTML = "⏸ Pause";
-  }
-
-  function stopAudio() {
-    if (cloudAudio) { cloudAudio.pause(); cloudAudio = null; }
-    usingCloudTTS = false;
-    window.speechSynthesis.cancel();
-    audioState = "stopped";
-    const listenBtn = document.getElementById("listenBtn");
-    const resetBtn = document.getElementById("resetAudioBtn");
-    if (listenBtn) listenBtn.innerHTML = "🔊 Read Aloud";
-    if (resetBtn) resetBtn.style.display = "none";
-  }
-
-  function onVoiceGenderChange() {
-    if (audioState !== "stopped") { stopAudio(); startAudio(); }
   }
 
   function applyBookToReader(bookObj) {
