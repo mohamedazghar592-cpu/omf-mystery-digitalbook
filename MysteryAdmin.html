@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MysteryBook Admin Studio — Fresh Edition</title>
+<script src="mystery_book_data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #eef2f6;
+    color: #0f172a;
+    padding: 16px;
+  }
+  .topbar {
+    max-width: 980px;
+    margin: 0 auto 18px auto;
+    background: #111827;
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar h1 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .badge { background: #dc2626; color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-top {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    text-decoration: none;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-top:hover { background: rgba(255,255,255,0.24); }
+  .container { max-width: 980px; margin: 0 auto; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+  .add-card {
+    border: 2px dashed #dc2626;
+    background: #fff5f5;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    min-height: 205px;
+  }
+  .add-card:hover { background: #fee2e2; }
+  .book-card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.05);
+  }
+  .tag-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cat-tag { font-size: 11px; font-weight: 700; background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 4px; }
+  .status-pill { font-size: 11px; font-weight: 700; background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 4px; }
+  .book-card h3 { font-size: 16px; margin-bottom: 6px; }
+  .book-card p { font-size: 12.5px; color: #475569; margin-bottom: 12px; line-height: 1.4; }
+  .card-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-edit { flex: 1; background: #0f172a; color: #fff; border: none; padding: 9px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-del { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 9px 12px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  .editor-view { display: none; }
+  .meta-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .meta-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 768px) { .meta-grid { grid-template-columns: 1fr; } }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #fff;
+  }
+  .add-file-box {
+    border: 2px dashed #2563eb;
+    background: #eff6ff;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .add-file-box:hover { background: #dbeafe; }
+
+  .live-reader-shell {
+    max-width: 820px;
+    margin: 0 auto 18px auto;
+    background: #131824;
+    color: #e2e8f0;
+    border: 1px solid #263248;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(15,23,42,0.2);
+    padding: 16px 20px;
+  }
+  .live-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #263248;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .live-control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #1a2234;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #2d3a52;
+    margin-bottom: 14px;
+  }
+  .upload-action-btn {
+    flex: 1 1 190px;
+    border: 1.5px dashed #64748b;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .upload-action-btn.attached { border: 1.5px solid #16a34a; background: #14532d; color: #dcfce7; }
+
+  .media-preview-strip {
+    display: none;
+    background: #090d16;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+  }
+  .media-preview-strip video { width: 100%; max-height: 260px; border-radius: 6px; margin-top: 8px; background: #000; }
+  .media-preview-strip audio { width: 100%; height: 34px; margin-top: 6px; }
+
+  .live-page-canvas { width: 100%; border-radius: 8px; overflow: hidden; min-height: 260px; }
+  .live-page-canvas img { max-width: 100% !important; height: auto !important; display: block; margin: 14px auto; border-radius: 8px; }
+
+  .live-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #263248;
+    padding-top: 12px;
+    margin-top: 14px;
+  }
+  .nav-page-btn {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid #334155;
+    padding: 9px 16px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-publish {
+    width: 100%;
+    max-width: 820px;
+    display: block;
+    margin: 0 auto;
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-publish:hover { background: #15803d; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>🕯️ MysteryBook Admin Studio <span class="badge">CLEAN STUDIO</span></h1>
+  <div class="top-actions">
+    <button type="button" class="btn-top" id="backToDashBtn" style="display:none;" onclick="showDashboard()">‹ All Books</button>
+    <button type="button" class="btn-top" style="background:#7f1d1d;" onclick="resetFreshStorage()">🗑️ Clear Storage</button>
+    <button type="button" class="btn-top" style="background:#2563eb;" onclick="exportMysteryData()">📦 Export mystery_book_data.js</button>
+    <a href="index.html" class="btn-top" style="background:#dc2626;">🕯️ Open Mystery Library →</a>
+  </div>
+</div>
+
+<div class="container">
+  <div id="dashboardView">
+    <div class="cards-grid" id="adminBooksGrid"></div>
+  </div>
+
+  <div id="editorView" class="editor-view">
+    <div class="meta-card">
+      <div class="meta-grid">
+        <div class="form-group">
+          <label>Story / Book Title:</label>
+          <input type="text" id="bookTitleInput" placeholder="e.g., Bhootiya Gaon Kuldhara">
+        </div>
+        <div class="form-group">
+          <label>Category:</label>
+          <select id="bookCategoryInput">
+            <option value="haunted">🏚️ Haunted &amp; Cursed</option>
+            <option value="history">📜 Historical Mystery</option>
+            <option value="unsolved">🕵️ Unsolved Case</option>
+            <option value="horror">🌑 Dark Folklore</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Language:</label>
+          <select id="bookLangInput">
+            <option value="hi">🇮🇳 Hindi / Hinglish</option>
+            <option value="en">🌐 English</option>
+            <option value="kn">🇮🇳 ಕನ್ನಡ (Kannada)</option>
+            <option value="ur">🇵🇰/🇮🇳 اردو (Urdu)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Short Description:</label>
+        <input type="text" id="bookDescInput" placeholder="e.g., 1825 ki ek raat mein 1,500 log kaise gayab ho gaye?">
+      </div>
+
+      <div class="add-file-box" onclick="document.getElementById('bookFileInput').click()">
+        <strong style="font-size:15px; color:#1e3a8a;">📁 Add File (Upload Ready .HTML Book or .PDF)</strong>
+        <div style="font-size:12.5px; color:#475569; margin-top:4px;">Select your exported HTML book file or PDF file—pages &amp; images will load below</div>
+        <input type="file" id="bookFileInput" accept=".html,text/html,application/pdf" style="display:none" onchange="handleBookFileUpload(event)">
+      </div>
+      <div id="loadingMsg" style="display:none; text-align:center; padding:12px; font-weight:700;">⏳ Loading File Pages...</div>
+    </div>
+
+    <div id="liveReaderWorkspace" style="display:none;">
+      <div class="live-reader-shell">
+        <div class="live-header">
+          <span id="liveHeaderTitle">STORY TITLE • PAGE 1</span>
+          <span id="livePageBadge" style="background:#1e293b; color:#f8fafc; padding:3px 9px; border-radius:12px;">Page 1 of 1</span>
+        </div>
+
+        <div class="live-control-bar">
+          <button type="button" class="upload-action-btn" id="btnUploadVideo" onclick="document.getElementById('pageVideoFile').click()">▶ Upload Video (Watch this story)</button>
+          <input type="file" id="pageVideoFile" accept="video/*" style="display:none" onchange="attachPageVideo(event)">
+
+          <button type="button" class="upload-action-btn" id="btnUploadLessonAudio" onclick="document.getElementById('pageLessonAudioFile').click()">🎧 Upload Audio (Listen story)</button>
+          <input type="file" id="pageLessonAudioFile" accept="audio/*" style="display:none" onchange="attachPageLessonAudio(event)">
+        </div>
+
+        <div class="media-preview-strip" id="mediaPreviewStrip">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Attached Media for This Page</span>
+            <button type="button" onclick="clearThisPageMedia()" style="background:#ef4444; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:11px; cursor:pointer;">✕ Remove Media</button>
+          </div>
+          <video id="adminVideoPreview" controls style="display:none;"></video>
+          <audio id="adminLessonAudioPreview" controls style="display:none;"></audio>
+        </div>
+
+        <div class="live-page-canvas" id="livePageCanvas"></div>
+
+        <div class="live-footer">
+          <button type="button" class="nav-page-btn" id="prevPageBtn" onclick="goEditorPage(-1)">‹ Previous Page</button>
+          <span style="font-size:13px; font-weight:700; color:#94a3b8;" id="footerCounter">Page 1</span>
+          <button type="button" class="nav-page-btn" id="nextPageBtn" onclick="goEditorPage(1)">Save &amp; Next Page ›</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-publish" id="publishBtn" onclick="saveAndPublishBook()">
+        ✅ Save &amp; Publish (With Video &amp; Audio)
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DB_NAME = "MysteryStudioFreshDB";
+  let allMysteryBooks = [];
+  let editingBookId = null;
+  let editorPages = [];
+  let currentIdx = 0;
+
+  try { indexedDB.deleteDatabase("MysteryDigitalBookDB"); } catch (e) {}
+
+  function openMysteryDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("mystery_books")) db.createObjectStore("mystery_books", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("active_state")) db.createObjectStore("active_state", { keyPath: "id" });
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror = e => reject(e.target.error);
+    });
+  }
+
+  async function loadAllBooksFromDB() {
+    const db = await openMysteryDB();
+    return new Promise(resolve => {
+      const tx = db.transaction("mystery_books", "readonly");
+      const req = tx.objectStore("mystery_books").getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  }
+
+  async function saveBookToDB(bookObj) {
+    const db = await openMysteryDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("mystery_books", "readwrite");
+      tx.objectStore("mystery_books").put(bookObj);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error("Storage write failed"));
+    });
+  }
+
+  async function deleteBookFromDB(bookId) {
+    const db = await openMysteryDB();
+    return new Promise(resolve => {
+      const tx = db.transaction("mystery_books", "readwrite");
+      tx.objectStore("mystery_books").delete(bookId);
+      tx.oncomplete = () => resolve(true);
+    });
+  }
+
+  async function resetFreshStorage() {
+    if (!confirm("Clear all saved books from browser storage?")) return;
+    const db = await openMysteryDB();
+    const tx = db.transaction(["mystery_books", "active_state"], "readwrite");
+    tx.objectStore("mystery_books").clear();
+    tx.objectStore("active_state").clear();
+    tx.oncomplete = () => {
+      renderDashboard();
+      alert("✅ Storage cleared!");
+    };
+  }
+
+  async function renderDashboard() {
+    try {
+      allMysteryBooks = await loadAllBooksFromDB();
+    } catch (e) {
+      allMysteryBooks = [];
+    }
+    const grid = document.getElementById("adminBooksGrid");
+
+    const catLabels = {
+      haunted: "🏚️ HAUNTED & CURSED",
+      history: "📜 HISTORICAL MYSTERY",
+      unsolved: "🕵️ UNSOLVED CASE",
+      horror: "🌑 DARK FOLKLORE"
+    };
+
+    let html = `
+      <div class="add-card" onclick="startNewBook()">
+        <div style="font-size:36px; margin-bottom:8px;">📁</div>
+        <div style="font-size:16px; font-weight:800; color:#991b1b;">Add File &amp; Create Story</div>
+        <div style="font-size:12.5px; color:#475569; margin-top:4px;">Upload ready HTML or PDF book, add video &amp; audio, then publish</div>
+      </div>
+    `;
+
+    html += allMysteryBooks.map(b => `
+      <div class="book-card">
+        <div>
+          <div class="tag-row">
+            <span class="cat-tag">${catLabels[b.category] || "🕯️ MYSTERY"}</span>
+            <span class="status-pill">✅ Published</span>
+          </div>
+          <h3>${b.title}</h3>
+          <p>${b.pages.length} Pages • ${(b.defaultLang || "hi").toUpperCase()}</p>
+        </div>
+        <div class="card-btns">
+          <button type="button" class="btn-edit" onclick="editExistingBook('${b.id}')">✏️ Edit / Media</button>
+          <button type="button" class="btn-del" onclick="removeBook('${b.id}')">🗑️</button>
+        </div>
+      </div>
+    `).join("");
+
+    grid.innerHTML = html;
+  }
+
+  function showDashboard() {
+    document.getElementById("editorView").style.display = "none";
+    document.getElementById("backToDashBtn").style.display = "none";
+    document.getElementById("dashboardView").style.display = "block";
+    renderDashboard();
+  }
+
+  function startNewBook() {
+    editingBookId = "mystery_" + Date.now();
+    editorPages = [];
+    currentIdx = 0;
+    document.getElementById("bookTitleInput").value = "";
+    document.getElementById("bookDescInput").value = "";
+    document.getElementById("bookCategoryInput").value = "haunted";
+    document.getElementById("bookLangInput").value = "hi";
+    document.getElementById("bookFileInput").value = "";
+    document.getElementById("liveReaderWorkspace").style.display = "none";
+
+    document.getElementById("dashboardView").style.display = "none";
+    document.getElementById("editorView").style.display = "block";
+    document.getElementById("backToDashBtn").style.display = "inline-block";
+  }
+
+  function editExistingBook(bookId) {
+    const book = allMysteryBooks.find(b => b.id === bookId);
+    if (!book) return;
+    editingBookId = book.id;
+    editorPages = book.pages.map(p => ({
+      ...p,
+      videoUrl: p.videoBlob ? URL.createObjectURL(p.videoBlob) : (p.videoUrl || ""),
+      lessonAudioUrl: p.audioBlob ? URL.createObjectURL(p.audioBlob) : (p.lessonAudioUrl || "")
+    }));
+    currentIdx = 0;
+
+    document.getElementById("bookTitleInput").value = book.title;
+    document.getElementById("bookDescInput").value = book.desc || "";
+    document.getElementById("bookCategoryInput").value = book.category || "haunted";
+    document.getElementById("bookLangInput").value = book.defaultLang || "hi";
+
+    document.getElementById("dashboardView").style.display = "none";
+    document.getElementById("editorView").style.display = "block";
+    document.getElementById("backToDashBtn").style.display = "inline-block";
+    document.getElementById("liveReaderWorkspace").style.display = "block";
+    renderEditorPage();
+  }
+
+  async function removeBook(bookId) {
+    if (!confirm("Delete this book?")) return;
+    await deleteBookFromDB(bookId);
+    renderDashboard();
+  }
+
+  async function handleBookFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    document.getElementById("loadingMsg").style.display = "block";
+    document.getElementById("liveReaderWorkspace").style.display = "none";
+
+    try {
+      if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+        if (!window.pdfjsLib) {
+          alert("PDF library load nahi hui. HTML book file upload karein.");
+          return;
+        }
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        if (!document.getElementById("bookTitleInput").value.trim()) {
+          document.getElementById("bookTitleInput").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+        }
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        editorPages = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale: 1.4 });
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          const imageUrl = canvas.toDataURL("image/jpeg", 0.85);
+          const textContent = await page.getTextContent();
+          const rawText = textContent.items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
+          editorPages.push({
+            pageNum: i,
+            videoUrl: "",
+            videoBlob: null,
+            videoName: "",
+            lessonAudioUrl: "",
+            audioBlob: null,
+            lessonAudioName: "",
+            rawText,
+            html: `<div style="width:100%;text-align:center;"><img src="${imageUrl}" style="width:100%;height:auto;display:block;border-radius:8px;" alt="Page ${i}"></div>`
+          });
+        }
+      } else {
+        const htmlContent = await file.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlContent, "text/html");
+        const titleEl = doc.querySelector(".book-header-meta h1") || doc.querySelector("title");
+        const detectedTitle = (titleEl ? titleEl.textContent.trim() : "") || file.name.replace(/\.html$/i, "").replace(/[_-]+/g, " ");
+        if (!document.getElementById("bookTitleInput").value.trim()) {
+          document.getElementById("bookTitleInput").value = detectedTitle;
+        }
+
+        const sections = doc.querySelectorAll("main .ch-page, section.ch-page, section[data-chapter], section");
+        editorPages = [];
+        if (sections.length > 0) {
+          sections.forEach((sec, idx) => {
+            const clone = sec.cloneNode(true);
+            clone.style.display = "block";
+            editorPages.push({
+              pageNum: idx + 1,
+              videoUrl: "",
+              videoBlob: null,
+              videoName: "",
+              lessonAudioUrl: "",
+              audioBlob: null,
+              lessonAudioName: "",
+              rawText: (clone.innerText || "").replace(/\s+/g, " ").trim(),
+              html: clone.innerHTML
+            });
+          });
+        } else {
+          const mainEl = doc.querySelector("main") || doc.body;
+          editorPages.push({
+            pageNum: 1,
+            videoUrl: "",
+            videoBlob: null,
+            videoName: "",
+            lessonAudioUrl: "",
+            audioBlob: null,
+            lessonAudioName: "",
+            rawText: (mainEl.innerText || "").replace(/\s+/g, " ").trim(),
+            html: mainEl.innerHTML
+          });
+        }
+      }
+
+      currentIdx = 0;
+      document.getElementById("liveReaderWorkspace").style.display = "block";
+      renderEditorPage();
+    } catch (err) {
+      alert("File Upload Error: " + err.message);
+    } finally {
+      document.getElementById("loadingMsg").style.display = "none";
+    }
+  }
+
+  function renderEditorPage() {
+    const p = editorPages[currentIdx];
+    const total = editorPages.length;
+    const title = document.getElementById("bookTitleInput").value || "MYSTERY BOOK";
+
+    document.getElementById("liveHeaderTitle").innerText = `${title.toUpperCase()} • PAGE ${currentIdx + 1}`;
+    document.getElementById("livePageBadge").innerText = `Page ${currentIdx + 1} of ${total}`;
+    document.getElementById("footerCounter").innerText = `— Page ${currentIdx + 1} / ${total} —`;
+
+    document.getElementById("prevPageBtn").disabled = currentIdx === 0;
+    document.getElementById("nextPageBtn").disabled = currentIdx === total - 1;
+
+    document.getElementById("pageVideoFile").value = "";
+    document.getElementById("pageLessonAudioFile").value = "";
+
+    const btnVid = document.getElementById("btnUploadVideo");
+    if (p.videoUrl) {
+      btnVid.classList.add("attached");
+      btnVid.innerHTML = `✅ Video: ${p.videoName || "Attached"}`;
+    } else {
+      btnVid.classList.remove("attached");
+      btnVid.innerHTML = `▶ Upload Video (Watch this story)`;
+    }
+
+    const btnLes = document.getElementById("btnUploadLessonAudio");
+    if (p.lessonAudioUrl) {
+      btnLes.classList.add("attached");
+      btnLes.innerHTML = `✅ Audio: ${p.lessonAudioName || "Attached"}`;
+    } else {
+      btnLes.classList.remove("attached");
+      btnLes.innerHTML = `🎧 Upload Audio (Listen story)`;
+    }
+
+    const strip = document.getElementById("mediaPreviewStrip");
+    const vidEl = document.getElementById("adminVideoPreview");
+    const audEl = document.getElementById("adminLessonAudioPreview");
+
+    if (p.videoUrl || p.lessonAudioUrl) {
+      strip.style.display = "block";
+      vidEl.style.display = p.videoUrl ? "block" : "none";
+      vidEl.src = p.videoUrl || "";
+      audEl.style.display = p.lessonAudioUrl ? "block" : "none";
+      audEl.src = p.lessonAudioUrl || "";
+    } else {
+      strip.style.display = "none";
+      vidEl.src = "";
+      audEl.src = "";
+    }
+
+    document.getElementById("livePageCanvas").innerHTML = p.html;
+  }
+
+  function attachPageVideo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (editorPages[currentIdx].videoUrl && editorPages[currentIdx].videoUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(editorPages[currentIdx].videoUrl);
+    }
+    editorPages[currentIdx].videoBlob = file;
+    editorPages[currentIdx].videoUrl = URL.createObjectURL(file);
+    editorPages[currentIdx].videoName = file.name;
+    renderEditorPage();
+  }
+
+  function attachPageLessonAudio(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (editorPages[currentIdx].lessonAudioUrl && editorPages[currentIdx].lessonAudioUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(editorPages[currentIdx].lessonAudioUrl);
+    }
+    editorPages[currentIdx].audioBlob = file;
+    editorPages[currentIdx].lessonAudioUrl = URL.createObjectURL(file);
+    editorPages[currentIdx].lessonAudioName = file.name;
+    renderEditorPage();
+  }
+
+  function clearThisPageMedia() {
+    const p = editorPages[currentIdx];
+    if (p.videoUrl && p.videoUrl.startsWith("blob:")) URL.revokeObjectURL(p.videoUrl);
+    if (p.lessonAudioUrl && p.lessonAudioUrl.startsWith("blob:")) URL.revokeObjectURL(p.lessonAudioUrl);
+    p.videoUrl = ""; p.videoBlob = null; p.videoName = "";
+    p.lessonAudioUrl = ""; p.audioBlob = null; p.lessonAudioName = "";
+    renderEditorPage();
+  }
+
+  function goEditorPage(step) {
+    const target = currentIdx + step;
+    if (target >= 0 && target < editorPages.length) {
+      currentIdx = target;
+      renderEditorPage();
+    }
+  }
+
+  async function saveAndPublishBook() {
+    if (editorPages.length === 0) {
+      alert("Pehle Add File se HTML ya PDF file upload karein!");
+      return;
+    }
+
+    const btn = document.getElementById("publishBtn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Saving & Publishing...";
+
+    try {
+      const title = document.getElementById("bookTitleInput").value.trim() || "Untitled Mystery";
+      const desc = document.getElementById("bookDescInput").value.trim() || "Interactive mystery book with page-wise video & audio.";
+      const category = document.getElementById("bookCategoryInput").value;
+      const defaultLang = document.getElementById("bookLangInput").value;
+
+      const bookRecord = {
+        id: editingBookId || ("mystery_" + Date.now()),
+        title,
+        desc,
+        category,
+        defaultLang,
+        hasCert: false,
+        pagesCount: editorPages.length,
+        pages: editorPages.map((p, idx) => ({
+          header: `${title.toUpperCase()} • PAGE ${idx + 1}`,
+          defaultLang,
+          videoBlob: p.videoBlob || null,
+          videoName: p.videoName || "",
+          audioBlob: p.audioBlob || null,
+          lessonAudioName: p.lessonAudioName || "",
+          rawText: p.rawText || "",
+          html: p.html
+        }))
+      };
+
+      await saveBookToDB(bookRecord);
+      alert(`✅ "${title}" Save & Publish ho gayi! Ab Mystery Library mein open karke video aur audio dekhein.`);
+      showDashboard();
+    } catch (err) {
+      alert("Save Error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "✅ Save & Publish (With Video & Audio)";
+    }
+  }
+
+  async function exportMysteryData() {
+    const books = await loadAllBooksFromDB();
+    if (!books || books.length === 0) {
+      alert("Pehle book Save & Publish karein!");
+      return;
+    }
+    const cleanBooks = books.map(b => ({
+      id: b.id,
+      title: b.title,
+      desc: b.desc,
+      category: b.category,
+      defaultLang: b.defaultLang,
+      hasCert: false,
+      pagesCount: b.pages.length,
+      pages: b.pages.map((p, pIdx) => {
+        const num = String(pIdx + 1).padStart(2, "0");
+        return {
+          header: p.header,
+          defaultLang: p.defaultLang,
+          videoUrl: (p.videoBlob || p.videoName) ? `media/${b.id}_p${num}.mp4` : "",
+          lessonAudioUrl: (p.audioBlob || p.lessonAudioName) ? `media/${b.id}_p${num}.m4a` : "",
+          recordedAudioUrl: "",
+          rawText: p.rawText,
+          html: p.html
+        };
+      })
+    }));
+
+    const jsText = "window.MYSTERY_CATALOG_DATA = " + JSON.stringify(cleanBooks, null, 2) + ";";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([jsText], { type: "application/javascript" }));
+    a.download = "mystery_book_data.js";
+    a.click();
+    alert("✅ mystery_book_data.js download ho gayi!");
+  }
+
+  renderDashboard();
+</script>
+</body>
+</html>
