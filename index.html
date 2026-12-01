@@ -1,37 +1,411 @@
-<style id="omf-mobile-fit-v2">
-  @media (max-width: 768px) {
-    body {
-      padding: 4px !important;
-      overflow-x: hidden !important;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MysteryDigitalBook — Interactive Mystery Story Books</title>
+<meta name="description" content="Open any mystery book cover to read and watch interactive chapters with video scenes, audio narration, and multi-language text.">
+<meta property="og:type" content="book">
+<meta property="og:title" content="MysteryDigitalBook — Interactive Mystery Story Books">
+<meta property="og:description" content="Interactive mystery story books with page-wise video scenes, audio narration, and multi-language text.">
+<meta property="og:image" content="media/mystery_cover.png">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="media/mystery_cover.png">
+<script src="mystery_book_data.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "MysteryDigitalBook",
+  "description": "Interactive mystery story books with page-wise video scenes and audio narration."
+}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0b0f19;
+    color: #e2e8f0;
+    padding-bottom: 44px;
+  }
+
+  #bookCoverScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #070a12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .cover-stage {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    border: 1px solid #2b3548;
+    background: #0f172a;
+  }
+  .cover-stage img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .cover-open-btn {
+    margin-top: 14px;
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    border: 1px solid #fca5a5;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(220, 38, 38, 0.35);
+  }
+  .cover-open-btn:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  }
+
+  .topbar {
+    background: #111827;
+    border-bottom: 1px solid #1f2937;
+    color: #ffffff;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .brand span { background: #dc2626; color: #fff; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; }
+  .container { max-width: 1020px; margin: 0 auto; padding: 22px 14px; }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #1f1218 0%, #111827 60%, #1e1b4b 100%);
+    border: 1px solid #312e81;
+    color: #fff;
+    padding: 22px 24px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+  }
+  .hero-banner h1 { font-size: 22px; margin-bottom: 6px; }
+  .hero-banner p { font-size: 13.5px; color: #cbd5e1; line-height: 1.5; }
+
+  .cat-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .cat-btn {
+    background: #161e2e;
+    border: 1px solid #2d3748;
+    color: #cbd5e1;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cat-btn.active { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 22px;
+  }
+  .book-cover-card {
+    background: linear-gradient(165deg, #172033 0%, #101624 60%, #1a121c 100%);
+    border: 1px solid #2b3954;
+    border-left: 6px solid #dc2626;
+    border-radius: 6px 14px 14px 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .book-cover-card:hover { transform: translateY(-4px); border-color: #ef4444; }
+
+  .cover-photo-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #090d16;
+    overflow: hidden;
+    border-bottom: 1px solid #25324a;
+  }
+  .cover-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cover-badge-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.86);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+
+  .cover-body {
+    padding: 16px 18px 18px 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .book-cover-card h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    line-height: 1.3;
+    color: #f8fafc;
+    margin-bottom: 6px;
+  }
+  .book-cover-card p {
+    font-size: 13px;
+    color: #cbd5e1;
+    line-height: 1.48;
+    margin-bottom: 12px;
+  }
+  .meta-line {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .btn-open {
+    width: 100%;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-open:hover { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
+</style>
+</head>
+<body>
+
+<div id="bookCoverScreen">
+  <div class="cover-stage">
+    <img src="media/mystery_cover.png" alt="MysteryDigitalBook Cover">
+  </div>
+  <button type="button" id="openBookBtn" class="cover-open-btn" onclick="openLibraryFromCover(); return false;">📖 Open Book</button>
+</div>
+
+<div class="topbar">
+  <div class="brand">🕯️ MYSTERY DIGITAL BOOK <span>BOOK COVER EDITION</span></div>
+</div>
+
+<div class="container">
+  <div class="hero-banner">
+    <h1>Mystery Story Books — Open Any Cover to Read</h1>
+    <p>Choose a mystery category or click any book cover below to open the story reader with video scenes, audio narration, and 12-language text.</p>
+  </div>
+
+  <div class="cat-bar">
+    <button type="button" class="cat-btn active" onclick="filterBooks('all', this)">All Mystery Books</button>
+    <button type="button" class="cat-btn" onclick="filterBooks('haunted', this)">🏚️ Haunted &amp; Cursed</button>
+    <button type="button" class="cat-btn" onclick="filterBooks('history', this)">📜 Historical Mysteries</button>
+    <button type="button" class="cat-btn" onclick="filterBooks('unsolved', this)">🕵️ Unsolved Cases</button>
+    <button type="button" class="cat-btn" onclick="filterBooks('horror', this)">🌑 Dark Folklore</button>
+  </div>
+
+  <div class="books-grid" id="booksGrid"></div>
+</div>
+
+<script>
+  function openLibraryFromCover() {
+    const coverEl = document.getElementById("bookCoverScreen");
+    if (coverEl) {
+      coverEl.style.setProperty("display", "none", "important");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const openBtn = document.getElementById("openBookBtn");
+    if (openBtn) {
+      openBtn.addEventListener("click", openLibraryFromCover);
+    }
+  });
+</script>
+
+<script>
+  const DB_NAME = "MysteryStudioFreshDB";
+  const CATALOG = [];
+  let activeCatFilter = "all";
+
+  const FALLBACK_COVER_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b"/>
+          <stop offset="55%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#450a0a"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="600" fill="url(#bg)"/>
+      <circle cx="620" cy="140" r="65" fill="#fef08a" opacity="0.16"/>
+      <path d="M90 520 L210 330 L330 520 Z" fill="#090d16" opacity="0.85"/>
+      <path d="M270 520 L420 280 L570 520 Z" fill="#090d16" opacity="0.9"/>
+      <text x="400" y="250" text-anchor="middle" fill="#f8fafc" font-family="Georgia, serif" font-size="38" font-weight="bold">MYSTERY BOOK</text>
+      <text x="400" y="295" text-anchor="middle" fill="#fca5a5" font-family="sans-serif" font-size="18" letter-spacing="4">UNSOLVED STORY EDITION</text>
+    </svg>
+  `);
+
+  function extractBookCover(book) {
+    if (book.coverImage) return book.coverImage;
+    if (Array.isArray(book.pages)) {
+      for (const p of book.pages) {
+        if (p && p.html) {
+          const match = p.html.match(/<img[^>]+src=["']([^"']+)["']/i);
+          if (match && match[1]) return match[1];
+        }
+      }
+    }
+    return FALLBACK_COVER_SVG;
+  }
+
+  function openMysteryDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("mystery_books")) db.createObjectStore("mystery_books", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("active_state")) db.createObjectStore("active_state", { keyPath: "id" });
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror = e => reject(e.target.error);
+    });
+  }
+
+  async function syncAllMysteryBooks() {
+    const catLabels = {
+      haunted: "🏚️ HAUNTED & CURSED",
+      history: "📜 HISTORICAL MYSTERY",
+      unsolved: "🕵️ UNSOLVED CASE",
+      horror: "🌑 DARK FOLKLORE"
+    };
+
+    function addBooks(list) {
+      if (!list || !Array.isArray(list)) return;
+      [...list].reverse().forEach(b => {
+        if (!CATALOG.some(item => item.id === b.id)) {
+          CATALOG.unshift({
+            id: b.id,
+            category: b.category || "haunted",
+            catLabel: b.catLabel || catLabels[b.category] || "🕯️ MYSTERY BOOK",
+            title: b.title,
+            desc: b.desc || "Interactive mystery book with page-wise video scenes & audio narration.",
+            coverImage: extractBookCover(b),
+            pagesCount: Array.isArray(b.pages) ? b.pages.length : 0,
+            defaultLang: b.defaultLang || "hi",
+            pages: b.pages || []
+          });
+        }
+      });
     }
 
-    button,
-    select {
-      padding: 6px 8px !important;
-      font-size: 12px !important;
-    }
-
-    .kuldhara-chapter {
-      padding: 12px !important;
-      font-size: 14px !important;
-      line-height: 1.5 !important;
-      border-radius: 10px !important;
-    }
-
-    .kuldhara-chapter h1 {
-      font-size: 18px !important;
-      margin: 0 0 8px 0 !important;
-      padding-bottom: 6px !important;
-    }
-
-    .kuldhara-chapter img {
-      max-width: 100% !important;
-      max-height: 150px !important;
-      width: auto !important;
-      height: auto !important;
-      object-fit: contain !important;
-      display: block !important;
-      margin: 6px auto !important;
+    try {
+      const db = await openMysteryDB();
+      const tx = db.transaction("mystery_books", "readonly");
+      const req = tx.objectStore("mystery_books").getAll();
+      req.onsuccess = () => {
+        addBooks(req.result || []);
+        if (window.MYSTERY_CATALOG_DATA) addBooks(window.MYSTERY_CATALOG_DATA);
+        renderCatalog(activeCatFilter);
+      };
+      req.onerror = () => {
+        if (window.MYSTERY_CATALOG_DATA) addBooks(window.MYSTERY_CATALOG_DATA);
+        renderCatalog(activeCatFilter);
+      };
+    } catch (e) {
+      if (window.MYSTERY_CATALOG_DATA) addBooks(window.MYSTERY_CATALOG_DATA);
+      renderCatalog(activeCatFilter);
     }
   }
-</style>
+
+  function renderCatalog(filter) {
+    activeCatFilter = filter;
+    const grid = document.getElementById("booksGrid");
+    const list = filter === "all" ? CATALOG : CATALOG.filter(b => b.category === filter);
+
+    if (list.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:44px 20px;background:#131a29;border:1px dashed #334155;border-radius:14px;color:#94a3b8;">
+        <div style="font-size:28px;margin-bottom:8px;">📖</div>
+        <strong style="color:#f8fafc;display:block;margin-bottom:6px;">No mystery book covers published yet</strong>
+        Publish a story in Admin to display its cover photo and Open Book button here.
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(book => `
+      <div class="book-cover-card">
+        <div class="cover-photo-wrap">
+          <img src="${book.coverImage}" alt="${book.title} cover">
+          <span class="cover-badge-overlay">${book.catLabel}</span>
+        </div>
+        <div class="cover-body">
+          <div>
+            <h2>${book.title}</h2>
+            <p>${book.desc}</p>
+          </div>
+          <div>
+            <div class="meta-line">📄 ${book.pagesCount} Pages • Video + Audio + Translation</div>
+            <button type="button" class="btn-open" onclick="openSelectedBook('${book.id}')">📖 Open Book →</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function filterBooks(cat, btn) {
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderCatalog(cat);
+  }
+
+  async function openSelectedBook(bookId) {
+    const selected = CATALOG.find(b => b.id === bookId);
+    if (!selected) return;
+    try {
+      const db = await openMysteryDB();
+      const tx = db.transaction("active_state", "readwrite");
+      tx.objectStore("active_state").put({ id: "current_mystery_book", data: selected });
+      tx.oncomplete = () => {
+        window.location.href = `MysterySmartPage.html?book=${encodeURIComponent(bookId)}`;
+      };
+    } catch (e) {
+      window.location.href = `MysterySmartPage.html?book=${encodeURIComponent(bookId)}`;
+    }
+  }
+
+  syncAllMysteryBooks();
+</script>
+</body>
+</html>
